@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Growth Timeline — Free Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#faf6f0; --warm-white:#fff9f2; --paper:#f5ede0;
+  --ink:#2c1a0e; --ink-light:#5a3e28; --ink-muted:#9c7c5e;
+  --positive:#2d6a4f; --positive-bg:#d8f3dc; --positive-border:#74c69d;
+  --constructive:#1d3557; --constructive-bg:#dbe9f7; --constructive-border:#74a7d8;
+  --milestone:#7b2d8b; --milestone-bg:#f3e0f7; --milestone-border:#c77ddf;
+  --concern:#9b2226; --concern-bg:#fde8e8; --concern-border:#e07070;
+  --accent:#c77b2a; --accent-light:#f0d9b5;
+  --shadow:rgba(44,26,14,0.08); --shadow-md:rgba(44,26,14,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:288px;min-width:288px;background:var(--ink);display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.sidebar::after{content:'';position:absolute;top:0;right:0;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--accent),transparent);opacity:0.4;}
+.sidebar-header{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.app-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--accent-light);line-height:1.3;margin-bottom:3px;}
+.app-subtitle{font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* Year/Class filter */
+.class-filter{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:7px;}
+.filter-row{display:flex;gap:6px;}
+.filter-select{flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.8);padding:6px 10px;border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;}
+.filter-select:focus{border-color:rgba(199,123,42,0.5);}
+.filter-select option{background:#2c1a0e;color:#f0e6d0;}
+
+.sidebar-search{margin:10px 14px 6px;position:relative;}
+.sidebar-search input{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);padding:7px 10px 7px 30px;border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;}
+.sidebar-search input::placeholder{color:rgba(255,255,255,0.3);}
+.sidebar-search input:focus{border-color:rgba(199,123,42,0.5);}
+.sidebar-search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.3);font-size:11px;}
+
+.sidebar-actions{padding:8px 14px 10px;display:flex;gap:6px;}
+.btn-bulk{flex:1;background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background 0.2s;}
+.btn-bulk:hover{background:#b06a20;}
+.btn-global-search{background:rgba(199,123,42,0.18);color:var(--accent-light);border:1px solid rgba(199,123,42,0.35);padding:8px 12px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+.btn-global-search:hover{background:rgba(199,123,42,0.3);color:#fff;}
+
+.student-list{flex:1;overflow-y:auto;padding:4px 8px 16px;}
+.student-list::-webkit-scrollbar{width:3px;}
+.student-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+.class-group{margin-bottom:6px;}
+.class-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.25);padding:8px 8px 3px;}
+.student-item{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;cursor:pointer;transition:background 0.15s;position:relative;}
+.student-item:hover{background:rgba(255,255,255,0.06);}
+.student-item.active{background:rgba(199,123,42,0.18);}
+.student-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:2px;}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:12px;font-weight:700;flex-shrink:0;color:#fff;}
+.student-info{flex:1;min-width:0;}
+.student-name{font-size:13px;color:rgba(255,255,255,0.85);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.student-meta{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px;}
+.student-badge{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sidebar-empty{padding:28px 16px;text-align:center;color:rgba(255,255,255,0.25);font-size:12px;line-height:1.8;}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--warm-white);}
+
+/* No student */
+.no-student{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink-muted);padding:60px;background:var(--warm-white);}
+.no-student-icon{font-size:52px;margin-bottom:18px;opacity:0.3;}
+.no-student-title{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--ink-light);margin-bottom:8px;}
+.no-student-sub{font-size:13px;line-height:1.7;max-width:340px;}
+
+/* Topbar */
+.topbar{background:var(--warm-white);border-bottom:1px solid var(--accent-light);padding:14px 28px;display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap;}
+.student-hero{flex:1;min-width:140px;}
+.hero-name{font-family:'Playfair Display',serif;font-size:22px;color:var(--ink);font-style:italic;}
+.hero-meta{font-size:12px;color:var(--ink-muted);margin-top:2px;}
+.topbar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.filter-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{padding:4px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.chip.all{background:var(--ink);color:#fff;border-color:var(--ink);}
+.chip.positive{background:var(--positive-bg);color:var(--positive);border-color:var(--positive-border);}
+.chip.constructive{background:var(--constructive-bg);color:var(--constructive);border-color:var(--constructive-border);}
+.chip.milestone{background:var(--milestone-bg);color:var(--milestone);border-color:var(--milestone-border);}
+.chip.concern{background:var(--concern-bg);color:var(--concern);border-color:var(--concern-border);}
+.chip:not(.active){background:transparent;color:var(--ink-muted);border-color:var(--accent-light);}
+.btn-sm{background:transparent;border:1.5px solid var(--accent-light);color:var(--ink-muted);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:5px;}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+.btn-add-note{background:var(--positive);color:#fff;border:none;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:5px;}
+.btn-add-note:hover{background:#1d4d39;transform:translateY(-1px);}
+
+/* Note search bar */
+.note-search-bar{padding:10px 28px;border-bottom:1px solid var(--accent-light);background:var(--cream);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.note-search-wrap{flex:1;position:relative;max-width:400px;}
+.note-search-wrap input{width:100%;background:#fff;border:1.5px solid var(--accent-light);color:var(--ink);padding:7px 12px 7px 30px;border-radius:8px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.note-search-wrap input:focus{border-color:var(--accent);}
+.note-search-wrap input::placeholder{color:var(--ink-muted);}
+.note-search-wrap .nsi{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-muted);font-size:12px;}
+.note-search-count{font-size:11px;color:var(--ink-muted);}
+.search-highlight{background:#fff3cd;border-radius:2px;padding:0 1px;}
+
+/* Stats bar */
+.stats-bar{display:flex;gap:10px;padding:12px 28px;background:var(--cream);border-bottom:1px solid var(--accent-light);flex-shrink:0;flex-wrap:wrap;}
+.stat-box{flex:1;min-width:80px;padding:10px 14px 9px;border-radius:14px;text-align:center;box-shadow:0 2px 8px var(--shadow),0 1px 2px var(--shadow);transition:transform 0.15s,box-shadow 0.15s;cursor:default;}
+.stat-box:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--shadow-md);}
+.stat-emoji{font-size:18px;line-height:1;margin-bottom:3px;}
+.stat-num{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1;}
+.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;margin-top:3px;font-weight:600;}
+.stat-box.positive{background:var(--positive-bg);border:1.5px solid var(--positive-border);}
+.stat-box.positive .stat-num,.stat-box.positive .stat-label{color:var(--positive);}
+.stat-box.constructive{background:var(--constructive-bg);border:1.5px solid var(--constructive-border);}
+.stat-box.constructive .stat-num,.stat-box.constructive .stat-label{color:var(--constructive);}
+.stat-box.milestone{background:var(--milestone-bg);border:1.5px solid var(--milestone-border);}
+.stat-box.milestone .stat-num,.stat-box.milestone .stat-label{color:var(--milestone);}
+.stat-box.concern{background:var(--concern-bg);border:1.5px solid var(--concern-border);}
+.stat-box.concern .stat-num,.stat-box.concern .stat-label{color:var(--concern);}
+.stat-box.total{background:#fff;border:1.5px solid var(--accent-light);}
+.stat-box.total .stat-num{color:var(--ink);}
+.stat-box.total .stat-label{color:var(--ink-muted);}
+
+/* Timeline */
+.timeline-wrap{flex:1;overflow-y:auto;padding:28px 44px 44px;}
+.timeline-wrap::-webkit-scrollbar{width:5px;}
+.timeline-wrap::-webkit-scrollbar-thumb{background:var(--accent-light);border-radius:3px;}
+.month-group{margin-bottom:28px;}
+.month-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.month-label{font-family:'Playfair Display',serif;font-size:12px;font-style:italic;color:var(--ink-muted);white-space:nowrap;}
+.month-line{flex:1;height:1px;background:linear-gradient(to right,var(--accent-light),transparent);}
+.timeline{position:relative;padding-left:26px;}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,var(--accent-light),transparent);}
+.entry{position:relative;margin-bottom:16px;animation:slideIn 0.3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.entry-dot{position:absolute;left:-22px;top:14px;width:12px;height:12px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px currentColor;z-index:2;}
+.entry-card{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px var(--shadow),0 4px 14px var(--shadow);border-left:4px solid transparent;transition:box-shadow 0.2s,transform 0.15s;}
+.entry-card:hover{box-shadow:0 2px 8px var(--shadow-md),0 8px 24px var(--shadow-md);transform:translateX(3px);}
+.entry.positive .entry-dot{color:var(--positive-border);background:var(--positive-bg);}
+.entry.positive .entry-card{border-left-color:var(--positive-border);}
+.entry.constructive .entry-dot{color:var(--constructive-border);background:var(--constructive-bg);}
+.entry.constructive .entry-card{border-left-color:var(--constructive-border);}
+.entry.milestone .entry-dot{color:var(--milestone-border);background:var(--milestone-bg);}
+.entry.milestone .entry-card{border-left-color:var(--milestone-border);}
+.entry.concern .entry-dot{color:var(--concern-border);background:var(--concern-bg);}
+.entry.concern .entry-card{border-left-color:var(--concern-border);}
+.entry-header{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.entry-type-badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;flex-shrink:0;margin-top:2px;}
+.positive .entry-type-badge{background:var(--positive-bg);color:var(--positive);}
+.constructive .entry-type-badge{background:var(--constructive-bg);color:var(--constructive);}
+.milestone .entry-type-badge{background:var(--milestone-bg);color:var(--milestone);}
+.concern .entry-type-badge{background:var(--concern-bg);color:var(--concern);}
+.entry-subject{font-size:13px;font-weight:500;color:var(--ink);flex:1;line-height:1.4;}
+.entry-actions{display:flex;gap:5px;opacity:0;transition:opacity 0.2s;}
+.entry-card:hover .entry-actions{opacity:1;}
+.entry-action-btn{background:none;border:none;cursor:pointer;color:var(--ink-muted);font-size:12px;padding:2px 4px;border-radius:3px;}
+.entry-action-btn:hover{background:var(--paper);color:var(--ink);}
+.entry-note{font-size:13px;color:var(--ink-light);line-height:1.6;margin-bottom:7px;}
+.entry-footer{display:flex;align-items:center;gap:7px;}
+.entry-date{font-family:'Caveat',cursive;font-size:12px;color:var(--ink-muted);}
+.entry-tags{display:flex;gap:3px;flex-wrap:wrap;}
+.entry-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:var(--paper);color:var(--ink-muted);}
+
+/* Empty states */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--ink-muted);padding:40px;}
+.empty-icon{font-size:44px;margin-bottom:14px;opacity:0.4;}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink-light);margin-bottom:6px;}
+.empty-sub{font-size:13px;max-width:280px;line-height:1.6;}
+.empty-sub button{background:var(--positive);color:#fff;border:none;padding:8px 18px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:14px;display:inline-block;}
+
+/* Arc */
+.arc-wrap{background:var(--cream);border-top:1px solid var(--accent-light);padding:12px 44px;flex-shrink:0;}
+.arc-title{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink-muted);margin-bottom:8px;}
+.arc-chart{height:44px;}
+.arc-svg{width:100%;height:100%;}
+
+/* Grace banner */
+.grace-banner{background:linear-gradient(135deg,#7b4f00,#c77b2a);color:#fff;padding:9px 28px;display:flex;align-items:center;gap:10px;font-size:13px;flex-shrink:0;}
+.grace-banner strong{font-weight:600;}
+.grace-banner a{color:#ffe0a0;font-weight:600;text-decoration:underline;cursor:pointer;margin-left:6px;}
+.grace-banner .banner-days{background:rgba(0,0,0,0.2);border-radius:20px;padding:2px 10px;font-weight:700;font-family:'Playfair Display',serif;font-size:14px;}
+.grace-banner-close{margin-left:auto;background:rgba(0,0,0,0.2);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;}
+
+/* ── GLOBAL SEARCH VIEW ── */
+.global-search-view{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.gsv-header{padding:20px 44px 16px;border-bottom:1px solid var(--accent-light);background:var(--warm-white);flex-shrink:0;}
+.gsv-title{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--ink);margin-bottom:12px;}
+.gsv-input-wrap{position:relative;max-width:480px;}
+.gsv-input-wrap input{width:100%;background:#fff;border:2px solid var(--accent-light);color:var(--ink);padding:10px 14px 10px 36px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.gsv-input-wrap input:focus{border-color:var(--accent);}
+.gsv-input-wrap .gsvi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--ink-muted);}
+.gsv-results{flex:1;overflow-y:auto;padding:20px 44px 40px;}
+.gsv-result-item{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:12px;border-left:4px solid var(--accent-light);box-shadow:0 1px 4px var(--shadow);cursor:pointer;transition:all 0.15s;}
+.gsv-result-item:hover{box-shadow:0 2px 8px var(--shadow-md);transform:translateX(3px);}
+.gsv-result-student{font-size:11px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.gsv-result-subject{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:4px;}
+.gsv-result-note{font-size:13px;color:var(--ink-light);line-height:1.5;}
+.gsv-result-date{font-family:'Caveat',cursive;font-size:12px;color:var(--ink-muted);margin-top:5px;}
+.gsv-empty{text-align:center;padding:60px 20px;color:var(--ink-muted);}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(44,26,14,0.5);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:#fff;border-radius:16px;width:560px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(44,26,14,0.25);transform:translateY(20px);transition:transform 0.25s;}
+.overlay.open .modal{transform:none;}
+.modal.wide{width:700px;}
+.modal-header{padding:22px 26px 14px;border-bottom:1px solid var(--accent-light);display:flex;align-items:center;gap:10px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink);flex:1;}
+.modal-close{background:var(--paper);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;color:var(--ink-muted);display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.modal-close:hover{background:var(--accent-light);}
+.modal-body{padding:22px 26px;}
+.modal-footer{padding:14px 26px 22px;display:flex;gap:10px;justify-content:flex-end;}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);margin-bottom:5px;}
+.form-input,.form-textarea,.form-select2{width:100%;background:var(--cream);border:1.5px solid var(--accent-light);color:var(--ink);padding:9px 13px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.form-input:focus,.form-textarea:focus,.form-select2:focus{border-color:var(--accent);background:#fff;}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.6;}
+.form-select2{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239c7c5e' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn-cancel{background:transparent;border:1.5px solid var(--accent-light);color:var(--ink-muted);padding:8px 18px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all 0.15s;}
+.btn-cancel:hover{border-color:var(--ink-muted);color:var(--ink);}
+.btn-save{background:var(--ink);color:var(--cream);border:none;padding:8px 22px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all 0.2s;}
+.btn-save:hover{background:var(--ink-light);transform:translateY(-1px);}
+
+/* BULK IMPORT MODAL */
+.bulk-tabs{display:flex;gap:0;margin-bottom:18px;border:1.5px solid var(--accent-light);border-radius:9px;overflow:hidden;}
+.bulk-tab{flex:1;padding:9px 14px;font-size:13px;font-family:'DM Sans',sans-serif;background:transparent;border:none;cursor:pointer;color:var(--ink-muted);transition:all 0.15s;text-align:center;}
+.bulk-tab.active{background:var(--ink);color:#fff;font-weight:500;}
+.bulk-tab:not(.active):hover{background:var(--paper);}
+
+.name-list-area{width:100%;min-height:120px;background:var(--cream);border:1.5px solid var(--accent-light);color:var(--ink);padding:10px 13px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.8;outline:none;resize:vertical;transition:border-color 0.2s;}
+.name-list-area:focus{border-color:var(--accent);background:#fff;}
+.name-list-area::placeholder{color:var(--ink-muted);}
+
+.paste-area{width:100%;min-height:100px;background:var(--cream);border:1.5px dashed var(--accent-light);color:var(--ink);padding:10px 13px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.8;outline:none;resize:vertical;transition:border-color 0.2s;}
+.paste-area:focus{border-color:var(--accent);background:#fff;border-style:solid;}
+.paste-area::placeholder{color:var(--ink-muted);}
+.paste-hint{font-size:11px;color:var(--ink-muted);margin-top:6px;line-height:1.6;}
+
+.preview-table-wrap{margin-top:14px;max-height:200px;overflow-y:auto;border:1px solid var(--accent-light);border-radius:8px;}
+.preview-table{width:100%;border-collapse:collapse;font-size:13px;}
+.preview-table th{background:var(--paper);padding:7px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);text-align:left;border-bottom:1px solid var(--accent-light);}
+.preview-table td{padding:7px 12px;border-bottom:1px solid rgba(199,123,42,0.08);color:var(--ink);}
+.preview-table tr:last-child td{border-bottom:none;}
+.preview-count{font-size:12px;color:var(--positive);font-weight:500;margin-top:8px;}
+.preview-count span{color:var(--ink-muted);font-weight:400;}
+
+/* Note type selector */
+.type-selector{display:flex;gap:7px;flex-wrap:wrap;}
+.type-opt{flex:1;min-width:100px;padding:9px 8px;border-radius:9px;border:2px solid var(--accent-light);cursor:pointer;text-align:center;font-size:11px;font-weight:500;transition:all 0.15s;background:#fff;color:var(--ink-muted);}
+.type-opt .ti{font-size:18px;display:block;margin-bottom:3px;}
+.type-opt:hover{border-color:var(--accent);}
+.type-opt.selected-positive{border-color:var(--positive-border);background:var(--positive-bg);color:var(--positive);}
+.type-opt.selected-constructive{border-color:var(--constructive-border);background:var(--constructive-bg);color:var(--constructive);}
+.type-opt.selected-milestone{border-color:var(--milestone-border);background:var(--milestone-bg);color:var(--milestone);}
+.type-opt.selected-concern{border-color:var(--concern-border);background:var(--concern-bg);color:var(--concern);}
+.tag-input-wrap{display:flex;gap:7px;}
+.tag-input-wrap .form-input{flex:1;}
+.btn-tag-add{background:var(--paper);border:1.5px solid var(--accent-light);color:var(--ink-muted);padding:0 12px;border-radius:8px;cursor:pointer;font-size:17px;}
+.btn-tag-add:hover{border-color:var(--accent);}
+.tags-preview{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px;}
+.tag-pill{background:var(--paper);color:var(--ink-muted);font-size:11px;padding:2px 9px;border-radius:20px;cursor:pointer;}
+.tag-pill:hover{background:var(--concern-bg);color:var(--concern);}
+
+/* Print */
+@media print{
+  .sidebar,.topbar-right,.arc-wrap,.entry-actions,.grace-banner,.note-search-bar{display:none!important;}
+  .app{display:block;}
+  .main{overflow:visible;}
+  .timeline-wrap{overflow:visible;height:auto;padding:20px;}
+  body{background:#fff;}
+  .entry-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;}
+  .print-header{display:block!important;}
+}
+.print-header{display:none;text-align:center;padding:18px 0 10px;border-bottom:2px solid var(--ink);margin-bottom:20px;}
+.print-header h1{font-family:'Playfair Display',serif;font-size:24px;}
+.print-header p{font-size:12px;color:var(--ink-muted);margin-top:3px;}
+
+/* ── LICENSE SCREENS ── */
+.license-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.activate-bg{background:var(--ink);background-image:radial-gradient(ellipse at 20% 50%,rgba(199,123,42,0.15) 0%,transparent 60%);}
+.license-card{background:#fff;border-radius:20px;width:460px;max-width:95vw;box-shadow:0 32px 100px rgba(0,0,0,0.4);overflow:hidden;animation:licIn 0.5s cubic-bezier(.4,0,.2,1);}
+@keyframes licIn{from{opacity:0;transform:translateY(28px) scale(0.96)}to{opacity:1;transform:none}}
+.lic-top{background:var(--ink);padding:30px 34px 26px;text-align:center;position:relative;overflow:hidden;}
+.lic-top::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(199,123,42,0.22) 0%,transparent 70%);}
+.lic-logo{font-family:'Playfair Display',serif;font-size:12px;font-style:italic;color:rgba(255,255,255,0.35);letter-spacing:2px;margin-bottom:10px;position:relative;}
+.lic-icon{font-size:42px;margin-bottom:12px;display:block;position:relative;}
+.lic-top h2{font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:5px;position:relative;}
+.lic-top p{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;position:relative;}
+.lic-body{padding:26px 34px 30px;}
+.key-input{width:100%;background:var(--cream);border:2px solid var(--accent-light);color:var(--ink);padding:13px 16px;border-radius:10px;font-family:'Caveat',cursive;font-size:20px;letter-spacing:2px;text-align:center;outline:none;text-transform:uppercase;transition:border-color 0.2s,box-shadow 0.2s;}
+.key-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(199,123,42,0.12);background:#fff;}
+.key-input.err{border-color:var(--concern-border);animation:shake 0.35s ease;}
+.key-input.ok{border-color:var(--positive-border);}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.key-error{color:var(--concern);font-size:12px;margin-top:7px;text-align:center;min-height:16px;}
+.key-hint{font-size:12px;color:var(--ink-muted);text-align:center;margin-top:7px;}
+.kf{font-family:'Caveat',cursive;background:var(--paper);padding:2px 9px;border-radius:5px;font-size:13px;letter-spacing:1px;}
+.btn-activate{width:100%;background:var(--ink);color:#fff;border:none;padding:13px;border-radius:10px;font-family:'Playfair Display',serif;font-size:16px;font-style:italic;cursor:pointer;margin-top:18px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-activate:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(199,123,42,0.3);}
+.lic-info-row{display:flex;gap:12px;margin-bottom:18px;}
+.lii{flex:1;background:var(--cream);border-radius:9px;padding:11px 12px;text-align:center;}
+.lii-icon{font-size:18px;margin-bottom:3px;}
+.lii-text{font-size:10px;color:var(--ink-muted);line-height:1.4;}
+.activate-footer{text-align:center;margin-top:14px;font-size:12px;color:var(--ink-muted);}
+.activate-footer a{color:var(--accent);text-decoration:none;font-weight:500;}
+.activate-footer a:hover{text-decoration:underline;}
+.expired-bg{background:#1a0a0a;background-image:radial-gradient(ellipse at 50% 30%,rgba(155,34,38,0.18) 0%,transparent 60%);}
+.exp-top{background:linear-gradient(135deg,#2c0a0a,#4a1010);padding:30px 34px 26px;text-align:center;position:relative;overflow:hidden;}
+.exp-top::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(224,112,112,0.12) 0%,transparent 70%);}
+.exp-top h2{font-family:'Playfair Display',serif;font-size:20px;color:#fff;margin-bottom:5px;position:relative;}
+.exp-top p{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;position:relative;}
+.exp-date-badge{display:inline-block;background:rgba(224,112,112,0.18);border:1px solid rgba(224,112,112,0.4);color:#ff9999;padding:3px 14px;border-radius:20px;font-family:'Caveat',cursive;font-size:14px;margin-top:9px;position:relative;}
+.btn-renew{width:100%;background:linear-gradient(135deg,#2d6a4f,#1d4d39);color:#fff;border:none;padding:13px;border-radius:10px;font-family:'Playfair Display',serif;font-size:16px;font-style:italic;cursor:pointer;margin-top:6px;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-renew:hover{filter:brightness(1.1);transform:translateY(-2px);}
+.data-safe{background:var(--positive-bg);border:1px solid var(--positive-border);border-radius:9px;padding:11px 14px;display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:12px;color:var(--positive);}
+.data-safe strong{display:block;font-size:13px;margin-bottom:2px;}
+.btn-enter-key{width:100%;background:transparent;border:1.5px solid var(--accent-light);color:var(--ink-muted);padding:10px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-top:7px;}
+.btn-enter-key:hover{border-color:var(--accent);color:var(--accent);}
+.exp-stats{display:flex;gap:10px;margin:14px 0;}
+.es{flex:1;background:var(--cream);border-radius:9px;padding:11px;text-align:center;}
+.es-n{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);}
+.es-l{font-size:10px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:1px;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div class="app" id="mainApp" style="display:none">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="app-title">Student Growth<br>Timeline</div>
+      <div class="app-subtitle">Teacher's Journal</div>
+      <div style="display:inline-block;margin-top:8px;background:rgba(199,123,42,0.2);border:1px solid rgba(199,123,42,0.4);color:var(--accent-light);font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:1px">✦ FREE PREVIEW</div>
+    </div>
+
+    <!-- Year / Class / Subject filter -->
+    <div class="class-filter">
+      <div class="filter-row">
+        <select class="filter-select" id="yearFilter" onchange="applyFilters()">
+          <option value="">All Years</option>
+        </select>
+        <select class="filter-select" id="classFilter" onchange="applyFilters()">
+          <option value="">All Classes</option>
+        </select>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="subjectFilter" onchange="applyFilters()" style="width:100%">
+          <option value="">All Subjects / Areas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sidebar-search">
+      <span class="si">🔍</span>
+      <input type="text" placeholder="Search students…" oninput="applyFilters()" id="studentSearch">
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-bulk" onclick="openBulkModal()">＋ Add Students</button>
+      <button class="btn-global-search" onclick="openGlobalSearch()">🔍 Search All</button>
+    </div>
+
+    <div class="student-list" id="studentList"></div>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <div class="no-student">
+      <div class="no-student-icon">📖</div>
+      <div class="no-student-title">Select a Student</div>
+      <div class="no-student-sub">Choose a student from the sidebar, or click <strong>+ Add Students</strong> to add one student or a whole class at once.</div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════ ACTIVATION SCREEN ═══════════════ -->
+<div class="license-screen activate-bg" id="activateScreen" style="display:none">
+  <div class="license-card">
+    <div class="lic-top">
+      <div class="lic-logo">EduMason</div>
+      <span class="lic-icon">🔑</span>
+      <h2>Activate Your License</h2>
+      <p>Enter the license key from your purchase email to begin.</p>
+    </div>
+    <div class="lic-body">
+      <div class="lic-info-row">
+        <div class="lii"><div class="lii-icon">📖</div><div class="lii-text">Unlimited students & notes</div></div>
+        <div class="lii"><div class="lii-icon">🔒</div><div class="lii-text">Data stays on your device</div></div>
+        <div class="lii"><div class="lii-icon">🖨</div><div class="lii-text">Print conference reports</div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">License Key</label>
+        <input class="key-input" id="keyInput" placeholder="SGT-XXX-XXXXXX"
+          oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')activateLicense()">
+        <div class="key-error" id="keyError"></div>
+        <div class="key-hint">Looks like <span class="kf">SGT-G3V-S7F1KZ</span></div>
+      </div>
+      <button class="btn-activate" onclick="activateLicense()"><span>✦</span> Activate License</button>
+      <div class="activate-footer">No license? <a href="https://www.edumason.com/products" target="_blank">Get one at EduMason.com →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EXPIRED SCREEN ═══════════════ -->
+<div class="license-screen expired-bg" id="expiredScreen" style="display:none">
+  <div class="license-card">
+    <div class="lic-top exp-top">
+      <div class="lic-logo">EduMason</div>
+      <span class="lic-icon">⏰</span>
+      <h2>Your License Has Expired</h2>
+      <p>Your 1-year license ended on <span id="expiredDateText" style="color:rgba(255,200,200,0.9);font-weight:600;"></span>.</p>
+      <div class="exp-date-badge" id="expiredDaysAgo"></div>
+    </div>
+    <div class="lic-body">
+      <div class="data-safe"><div style="font-size:18px;flex-shrink:0">🛡</div><div><strong>Your data is completely safe</strong>All students and notes are preserved. Renewing restores full access instantly.</div></div>
+      <div class="exp-stats" id="expiredStats"></div>
+      <a href="https://www.edumason.com/products" target="_blank" class="btn-renew">🔄 Renew at EduMason.com</a>
+      <button class="btn-enter-key" onclick="showActivateFromExpired()">Already renewed? Enter new key →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BULK IMPORT MODAL ═══════════════ -->
+<div class="overlay" id="bulkOverlay">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title" id="bulkModalTitle">Add Students</div>
+      <button class="modal-close" onclick="closeBulkModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="row2">
+        <div class="form-group">
+          <label class="form-label">Academic Year</label>
+          <input class="form-input" id="bulkYear" placeholder="e.g. 2024–2025" list="yearSuggestions" autocomplete="off" oninput="refreshBulkDataLists();if(parsedBulkNames.length)renderBulkPreview()">
+          <datalist id="yearSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Class / Section</label>
+          <input class="form-input" id="bulkClass" placeholder="e.g. Grade 8-A" list="classSuggestions" autocomplete="off" oninput="refreshBulkDataLists();if(parsedBulkNames.length)renderBulkPreview()">
+          <datalist id="classSuggestions"></datalist>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Subject / Area <span style="font-weight:400;text-transform:none;letter-spacing:0">(used when adding notes — can be changed per note)</span></label>
+        <input class="form-input" id="bulkSubject" placeholder="e.g. Science, Maths, General…" list="subjectSuggestions" autocomplete="off" oninput="refreshBulkDataLists()">
+        <datalist id="subjectSuggestions"></datalist>
+      </div>
+
+      <div class="bulk-tabs">
+        <button class="bulk-tab active" id="tabType" onclick="switchBulkTab('type')">✏️ Type Names</button>
+        <button class="bulk-tab" id="tabPaste" onclick="switchBulkTab('paste')">📋 Paste from Excel / Table</button>
+      </div>
+
+      <!-- Type tab -->
+      <div id="typePanel">
+        <div class="form-group">
+          <label class="form-label">Student Names <span style="font-weight:400;text-transform:none;letter-spacing:0">(one per line)</span></label>
+          <textarea class="name-list-area" id="nameListArea" placeholder="One name per line. Can be just one student or a whole class:&#10;&#10;Arjun Sharma&#10;Priya Patel&#10;Riya Mehta&#10;Kiran Singh&#10;…" oninput="previewNames()"></textarea>
+        </div>
+      </div>
+
+      <!-- Paste tab -->
+      <div id="pastePanel" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Paste from Excel / Google Sheets / Any Table</label>
+          <textarea class="paste-area" id="pasteArea" placeholder="Copy a column of names from your spreadsheet and paste here. Works with single columns or multi-column rows — the first column will be used as the student name." oninput="parsePaste()"></textarea>
+          <div class="paste-hint">✅ Works with Excel, Google Sheets, CSV files, or any tab/comma separated text. Just copy the name column and paste.</div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div id="bulkPreview" style="display:none">
+        <div class="preview-count" id="previewCount"></div>
+        <div class="preview-table-wrap">
+          <table class="preview-table">
+            <thead><tr><th>#</th><th>Student Name</th><th>Class</th><th>Year</th></tr></thead>
+            <tbody id="previewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeBulkModal()">Cancel</button>
+      <button class="btn-save" onclick="saveBulkStudents()" id="bulkSaveBtn">Save All Students</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ═══════════════ ADD / EDIT NOTE MODAL ═══════════════ -->
+<div class="overlay" id="noteOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="noteModalTitle">Add Note</div>
+      <button class="modal-close" onclick="closeNoteModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Note Type</label>
+        <div class="type-selector">
+          <div class="type-opt" data-type="positive" onclick="selectType('positive')"><span class="ti">🌱</span>Positive</div>
+          <div class="type-opt" data-type="constructive" onclick="selectType('constructive')"><span class="ti">💬</span>Constructive</div>
+          <div class="type-opt" data-type="milestone" onclick="selectType('milestone')"><span class="ti">⭐</span>Milestone</div>
+          <div class="type-opt" data-type="concern" onclick="selectType('concern')"><span class="ti">🔔</span>Concern</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subject / Area</label>
+        <input class="form-input" id="noteSubject" placeholder="e.g. Maths, Social Skills, Reading…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observation</label>
+        <textarea class="form-textarea" id="noteText" placeholder="Describe what you observed…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" type="date" id="noteDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags (optional)</label>
+        <div class="tag-input-wrap">
+          <input class="form-input" id="tagInput" placeholder="Add tag…" onkeydown="if(event.key==='Enter')addTag()">
+          <button class="btn-tag-add" onclick="addTag()">+</button>
+        </div>
+        <div class="tags-preview" id="tagsPreview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeNoteModal()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BACKUP MODAL ═══════════════ -->
+<div class="overlay" id="exportOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Backup & Restore</div>
+      <button class="modal-close" onclick="document.getElementById('exportOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Export — Download all data</label>
+        <button class="btn-save" style="width:100%" onclick="exportData()">⬇ Download Backup (JSON)</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Import — Restore from backup</label>
+        <input type="file" accept=".json" id="importFile" onchange="importData(this)" class="form-input" style="padding:7px;">
+      </div>
+      <p style="font-size:12px;color:var(--ink-muted);line-height:1.6;">⚠️ Importing will <strong>replace</strong> all current data. Export first to be safe.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  LICENSE ENGINE
+// ═══════════════════════════════════════════════
+const SECRET='EduMason$SGT#9X2K!2024';
+const UNIT=86400000; // 1 day
+const GRACE_UNITS=30; // 30 days
+
+function sgtHash(str){let h=0xDEADBEEF>>>0;for(let i=0;i<str.length;i++){h=(Math.imul(h^str.charCodeAt(i),0x9e3779b9))>>>0;h=((h<<13)|(h>>>19))>>>0;}h=(Math.imul(h^(h>>>16),0x85ebca6b))>>>0;h=(Math.imul(h^(h>>>13),0xc2b2ae35))>>>0;return(h^(h>>>16))>>>0;}
+
+function validateKey(rawKey){
+  const key=rawKey.trim().toUpperCase().replace(/\s/g,'');
+  const parts=key.split('-');
+  if(parts.length!==3||parts[0]!=='SGT')return{valid:false,reason:'Invalid key format.'};
+  const b36=parts[1],chk=parts[2];
+  const expected=sgtHash(b36+SECRET).toString(36).toUpperCase().padStart(6,'0').slice(0,6);
+  if(chk!==expected)return{valid:false,reason:'Invalid license key. Please check and try again.'};
+  const expiryMs=parseInt(b36,36)*UNIT;
+  const expiryDate=new Date(expiryMs);
+  if(Date.now()>expiryMs)return{valid:false,expired:true,expiryDate,reason:'This license key has expired.'};
+  return{valid:true,expiryDate,expiryMs,key};
+}
+
+// ═══════════════════════════════════════════════
+//  DATA LAYER
+// ═══════════════════════════════════════════════
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+let students=load('sgt_students',[]);
+let notes=load('sgt_notes',{});
+
+// STATE
+let currentStudentId=null;
+let currentFilter='all';
+let currentNoteSearch='';
+let editingNoteId=null;
+let pendingTags=[];
+let selectedNoteType='';
+let bulkTab='type';
+let parsedBulkNames=[];
+let globalSearchMode=false;
+
+const COLORS=['#2d6a4f','#1d3557','#7b2d8b','#9b2226','#b06a20','#1a6b6b','#5a2d82','#5a3e00','#1a4a5a','#6b2d1a'];
+function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+function typeColor(t){return{positive:'#74c69d',constructive:'#74a7d8',milestone:'#c77ddf',concern:'#e07070'}[t]||'#ccc';}
+function formatDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function highlight(text,query){if(!query)return escHtml(text);const re=new RegExp('('+query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return escHtml(text).replace(re,'<mark class="search-highlight">$1</mark>');}
+
+// Unique years and classes from students
+function getYears(){return [...new Set(students.map(s=>s.year).filter(Boolean))].sort().reverse();}
+function getClasses(year=''){const src=year?students.filter(s=>s.year===year):students;return [...new Set(src.map(s=>s.cls).filter(Boolean))].sort();}
+function getSubjects(year='',cls=''){
+  let src=students;
+  if(year)src=src.filter(s=>s.year===year);
+  if(cls)src=src.filter(s=>s.cls===cls);
+  // subjects from student defaults
+  const fromStudents=src.map(s=>s.subject).filter(Boolean);
+  // subjects from notes
+  const fromNotes=[];
+  src.forEach(s=>(notes[s.id]||[]).forEach(n=>{if(n.subject)fromNotes.push(n.subject);}));
+  return [...new Set([...fromStudents,...fromNotes])].sort();
+}
+
+// ═══════════════════════════════════════════════
+//  LICENSE FLOW
+// ═══════════════════════════════════════════════
+function activateLicense(){
+  const raw=document.getElementById('keyInput').value;
+  const input=document.getElementById('keyInput');
+  const errEl=document.getElementById('keyError');
+  const result=validateKey(raw);
+  if(!result.valid){input.classList.add('err');errEl.textContent=result.reason;setTimeout(()=>input.classList.remove('err'),400);return;}
+  input.classList.add('ok');
+  save('sgt_license',{key:result.key,expiryMs:result.expiryMs,activatedAt:Date.now()});
+  setTimeout(()=>launchApp(result.expiryMs),600);
+}
+function showActivateFromExpired(){document.getElementById('expiredScreen').style.display='none';document.getElementById('activateScreen').style.display='flex';document.getElementById('keyInput').value='';document.getElementById('keyError').textContent='';}
+function launchApp(expiryMs){
+  document.getElementById('activateScreen').style.display='none';
+  document.getElementById('expiredScreen').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  populateFilterDropdowns();
+  renderSidebar();
+  renderMain();
+  const msLeft=expiryMs-Date.now();
+  const daysLeft=Math.floor(msLeft/UNIT);
+  if(daysLeft<=GRACE_UNITS&&daysLeft>0)showGraceBanner(daysLeft,expiryMs);
+}
+function showGraceBanner(daysLeft,expiryMs){
+  const dismissed=load('sgt_banner_dismissed',0);
+  if(dismissed===new Date().toDateString())return;
+  const expStr=new Date(expiryMs).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const banner=document.createElement('div');
+  banner.className='grace-banner';banner.id='graceBanner';
+  banner.innerHTML=`<span>⚠️</span><span class="banner-days">${daysLeft}</span><span><strong>day${daysLeft!==1?'s':''} left</strong> — license expires on <strong>${expStr}</strong>.</span><a href="https://www.edumason.com/products" target="_blank">Renew at EduMason.com →</a><button class="grace-banner-close" onclick="dismissBanner()">✕</button>`;
+  const mc=document.getElementById('mainContent');mc.insertBefore(banner,mc.firstChild);
+}
+function dismissBanner(){save('sgt_banner_dismissed',new Date().toDateString());const b=document.getElementById('graceBanner');if(b)b.remove();}
+function checkLicenseOnLoad(){
+  const lic=load('sgt_license',null);
+  if(!lic){document.getElementById('activateScreen').style.display='flex';return;}
+  const result=validateKey(lic.key);
+  if(!result.valid&&result.expired){showExpiredScreen(result.expiryDate||new Date(lic.expiryMs));return;}
+  if(!result.valid){document.getElementById('activateScreen').style.display='flex';return;}
+  launchApp(result.expiryMs);
+}
+function showExpiredScreen(expiryDate){
+  document.getElementById('activateScreen').style.display='none';
+  document.getElementById('expiredScreen').style.display='flex';
+  const expStr=expiryDate.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('expiredDateText').textContent=expStr;
+  const daysAgo=Math.floor((Date.now()-expiryDate.getTime())/UNIT);
+  document.getElementById('expiredDaysAgo').textContent=`Expired ${daysAgo} day${daysAgo!==1?'s':''} ago`;
+  const totalNotes=Object.values(notes).reduce((s,n)=>s+(n||[]).length,0);
+  document.getElementById('expiredStats').innerHTML=`<div class="es"><div class="es-n">${students.length}</div><div class="es-l">Students</div></div><div class="es"><div class="es-n">${totalNotes}</div><div class="es-l">Notes</div></div><div class="es"><div class="es-n">100%</div><div class="es-l">Safe</div></div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  FILTER DROPDOWNS
+// ═══════════════════════════════════════════════
+function populateFilterDropdowns(){
+  const yf=document.getElementById('yearFilter');
+  const cf=document.getElementById('classFilter');
+  const sf=document.getElementById('subjectFilter');
+  const selYear=yf.value;const selClass=cf.value;const selSubject=sf?sf.value:'';
+  yf.innerHTML='<option value="">All Years</option>'+getYears().map(y=>`<option value="${escHtml(y)}" ${y===selYear?'selected':''}>${escHtml(y)}</option>`).join('');
+  cf.innerHTML='<option value="">All Classes</option>'+getClasses(yf.value).map(c=>`<option value="${escHtml(c)}" ${c===selClass?'selected':''}>${escHtml(c)}</option>`).join('');
+  if(sf){sf.innerHTML='<option value="">All Subjects / Areas</option>'+getSubjects(yf.value,cf.value).map(s=>`<option value="${escHtml(s)}" ${s===selSubject?'selected':''}>${escHtml(s)}</option>`).join('');}
+}
+
+function applyFilters(){
+  const yf=document.getElementById('yearFilter');
+  const cf=document.getElementById('classFilter');
+  const sf=document.getElementById('subjectFilter');
+  // cascade: year → refresh classes; year+class → refresh subjects
+  const selClass=cf.value; const selSubject=sf?sf.value:'';
+  cf.innerHTML='<option value="">All Classes</option>'+getClasses(yf.value).map(c=>`<option value="${escHtml(c)}" ${c===selClass?'selected':''}>${escHtml(c)}</option>`).join('');
+  if(sf){sf.innerHTML='<option value="">All Subjects / Areas</option>'+getSubjects(yf.value,cf.value).map(s=>`<option value="${escHtml(s)}" ${s===selSubject?'selected':''}>${escHtml(s)}</option>`).join('');}
+  renderSidebar();
+}
+
+// ═══════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════
+function renderSidebar(){
+  const list=document.getElementById('studentList');
+  const yearFilter=document.getElementById('yearFilter').value;
+  const classFilter=document.getElementById('classFilter').value;
+  const subjectFilter=document.getElementById('subjectFilter')?.value||'';
+  const nameSearch=document.getElementById('studentSearch').value.toLowerCase();
+  let filtered=students.filter(s=>{
+    if(yearFilter&&s.year!==yearFilter)return false;
+    if(classFilter&&s.cls!==classFilter)return false;
+    if(nameSearch&&!s.name.toLowerCase().includes(nameSearch))return false;
+    if(subjectFilter){
+      // match student default subject OR any note subject
+      const matchDefault=s.subject&&s.subject.toLowerCase()===subjectFilter.toLowerCase();
+      const matchNote=(notes[s.id]||[]).some(n=>n.subject&&n.subject.toLowerCase()===subjectFilter.toLowerCase());
+      if(!matchDefault&&!matchNote)return false;
+    }
+    return true;
+  });
+  if(!filtered.length){list.innerHTML=`<div class="sidebar-empty">No students match the selected filters.<br><br>Try clearing the year or class filter, or click <strong>+ Add Class</strong> to get started.</div>`;return;}
+  const byClass={};
+  filtered.forEach(s=>{if(!byClass[s.cls])byClass[s.cls]=[];byClass[s.cls].push(s);});
+  list.innerHTML='';
+  Object.entries(byClass).forEach(([cls,studs])=>{
+    const group=document.createElement('div');group.className='class-group';
+    group.innerHTML=`<div class="class-label">${escHtml(cls)}</div>`;
+    studs.forEach(s=>{
+      const noteCount=(notes[s.id]||[]).length;
+      const lastNote=(notes[s.id]||[]).slice(-1)[0];
+      const div=document.createElement('div');
+      div.className='student-item'+(s.id===currentStudentId?' active':'');
+      div.innerHTML=`<div class="avatar" style="background:${s.color}">${initials(s.name)}</div><div class="student-info"><div class="student-name">${escHtml(s.name)}</div><div class="student-meta">${noteCount} note${noteCount!==1?'s':''}</div></div><div class="student-badge" style="background:${lastNote?typeColor(lastNote.type):'transparent'}"></div>`;
+      div.onclick=()=>{globalSearchMode=false;selectStudent(s.id);};
+      group.appendChild(div);
+    });
+    list.appendChild(group);
+  });
+}
+
+function selectStudent(id){currentStudentId=id;currentFilter='all';currentNoteSearch='';renderSidebar();renderMain();}
+
+// ═══════════════════════════════════════════════
+//  MAIN CONTENT
+// ═══════════════════════════════════════════════
+function renderMain(){
+  const main=document.getElementById('mainContent');
+  const banner=document.getElementById('graceBanner');
+
+  if(globalSearchMode){renderGlobalSearch();if(banner)main.insertBefore(banner,main.firstChild);return;}
+
+  if(!currentStudentId){
+    main.innerHTML=`<div class="no-student"><div class="no-student-icon">📖</div><div class="no-student-title">Select a Student</div><div class="no-student-sub">Choose from the sidebar or click <strong>+ Add Students</strong> to add one student or a whole class at once.</div></div>`;
+    if(banner)main.insertBefore(banner,main.firstChild);return;
+  }
+  const student=students.find(s=>s.id===currentStudentId);
+  if(!student){main.innerHTML='';if(banner)main.insertBefore(banner,main.firstChild);return;}
+  const allNotes=(notes[currentStudentId]||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const typeFiltered=currentFilter==='all'?allNotes:allNotes.filter(n=>n.type===currentFilter);
+  const searchFiltered=currentNoteSearch?typeFiltered.filter(n=>{
+    const q=currentNoteSearch.toLowerCase();
+    return n.subject.toLowerCase().includes(q)||n.text.toLowerCase().includes(q)||(n.tags||[]).some(t=>t.includes(q));
+  }):typeFiltered;
+  const counts={positive:allNotes.filter(n=>n.type==='positive').length,constructive:allNotes.filter(n=>n.type==='constructive').length,milestone:allNotes.filter(n=>n.type==='milestone').length,concern:allNotes.filter(n=>n.type==='concern').length};
+
+  main.innerHTML=`
+    <div class="print-header"><h1>${student.name} — Growth Timeline</h1><p>${student.cls} · ${student.year} · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</p></div>
+    <div class="topbar">
+      <div class="student-hero">
+        <div class="hero-name">${escHtml(student.name)}</div>
+        <div class="hero-meta">${escHtml(student.cls)} · ${escHtml(student.year)}</div>
+      </div>
+      <div class="topbar-right">
+        <div class="filter-chips">
+          <span class="chip all ${currentFilter==='all'?'active':''}" onclick="setFilter('all')">All</span>
+          <span class="chip positive ${currentFilter==='positive'?'active':''}" onclick="setFilter('positive')">🌱</span>
+          <span class="chip constructive ${currentFilter==='constructive'?'active':''}" onclick="setFilter('constructive')">💬</span>
+          <span class="chip milestone ${currentFilter==='milestone'?'active':''}" onclick="setFilter('milestone')">⭐</span>
+          <span class="chip concern ${currentFilter==='concern'?'active':''}" onclick="setFilter('concern')">🔔</span>
+        </div>
+        <button class="btn-sm" onclick="document.getElementById('exportOverlay').classList.add('open')">💾</button>
+        <button class="btn-sm" onclick="window.print()">🖨</button>
+        <button class="btn-sm" onclick="editStudent('${student.id}')">✏️</button>
+        <button class="btn-add-note" onclick="openNoteModal()">＋ Note</button>
+      </div>
+    </div>
+    <div class="note-search-bar">
+      <div class="note-search-wrap">
+        <span class="nsi">🔍</span>
+        <input type="text" placeholder="Search this student's notes…" value="${escHtml(currentNoteSearch)}"
+          oninput="setNoteSearch(this.value)" id="noteSearchInput">
+      </div>
+      <span class="note-search-count" id="noteSearchCount"></span>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-box positive" onclick="setFilter('positive')" title="Show positive notes" style="cursor:pointer">
+        <div class="stat-emoji">🌱</div><div class="stat-num">${counts.positive}</div><div class="stat-label">Positive</div>
+      </div>
+      <div class="stat-box constructive" onclick="setFilter('constructive')" title="Show constructive notes" style="cursor:pointer">
+        <div class="stat-emoji">💬</div><div class="stat-num">${counts.constructive}</div><div class="stat-label">Constructive</div>
+      </div>
+      <div class="stat-box milestone" onclick="setFilter('milestone')" title="Show milestones" style="cursor:pointer">
+        <div class="stat-emoji">⭐</div><div class="stat-num">${counts.milestone}</div><div class="stat-label">Milestones</div>
+      </div>
+      <div class="stat-box concern" onclick="setFilter('concern')" title="Show concerns" style="cursor:pointer">
+        <div class="stat-emoji">🔔</div><div class="stat-num">${counts.concern}</div><div class="stat-label">Concerns</div>
+      </div>
+      <div class="stat-box total" onclick="setFilter('all')" title="Show all notes" style="cursor:pointer">
+        <div class="stat-emoji">📋</div><div class="stat-num">${allNotes.length}</div><div class="stat-label">Total</div>
+      </div>
+    </div>
+    <div class="timeline-wrap" id="timelineWrap">${renderTimeline(searchFiltered,currentNoteSearch)}</div>
+    <div class="arc-wrap"><div class="arc-title">Growth Arc — Sentiment Over Time</div><div class="arc-chart"><svg class="arc-svg" id="arcSvg"></svg></div></div>`;
+
+  if(banner)main.insertBefore(banner,main.firstChild);
+
+  // Update search count
+  updateNoteSearchCount(searchFiltered.length,typeFiltered.length);
+  drawArc(allNotes);
+}
+
+function updateNoteSearchCount(shown,total){
+  const el=document.getElementById('noteSearchCount');
+  if(!el)return;
+  if(currentNoteSearch)el.textContent=`${shown} of ${total} notes match`;
+  else el.textContent=`${total} note${total!==1?'s':''}`;
+}
+
+function renderTimeline(notesList,query=''){
+  if(!notesList.length){
+    if(currentNoteSearch)return`<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No notes match</div><div class="empty-sub">Try a different search term.</div></div>`;
+    return`<div class="empty-state"><div class="empty-icon">✏️</div><div class="empty-title">No notes yet</div><div class="empty-sub">Start recording observations.<button onclick="openNoteModal()">＋ Add First Note</button></div></div>`;
+  }
+  const byMonth={};
+  notesList.forEach(n=>{const d=new Date(n.date);const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;const label=d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});if(!byMonth[k])byMonth[k]={label,notes:[]};byMonth[k].notes.push(n);});
+  const tLabel={positive:'Positive',constructive:'Constructive',milestone:'Milestone',concern:'Concern'};
+  const tIcon={positive:'🌱',constructive:'💬',milestone:'⭐',concern:'🔔'};
+  return Object.entries(byMonth).map(([k,g])=>`<div class="month-group"><div class="month-header"><span class="month-label">${g.label}</span><div class="month-line"></div></div><div class="timeline">${g.notes.map(n=>`<div class="entry ${n.type}"><div class="entry-dot"></div><div class="entry-card"><div class="entry-header"><span class="entry-type-badge">${tIcon[n.type]} ${tLabel[n.type]}</span><span class="entry-subject">${highlight(n.subject,query)}</span><div class="entry-actions"><button class="entry-action-btn" onclick="openNoteModal('${n.id}')">✏️</button><button class="entry-action-btn" onclick="deleteNote('${n.id}')">🗑</button></div></div><div class="entry-note">${highlight(n.text,query)}</div><div class="entry-footer"><span class="entry-date">${formatDate(n.date)}</span><div class="entry-tags">${(n.tags||[]).map(t=>`<span class="entry-tag">${escHtml(t)}</span>`).join('')}</div></div></div></div>`).join('')}</div></div>`).join('');
+}
+
+function setFilter(f){currentFilter=f;renderMain();}
+function setNoteSearch(v){
+  currentNoteSearch=v;
+  // Only re-render the timeline and count — DO NOT call renderMain() which destroys the input
+  const student=students.find(s=>s.id===currentStudentId);
+  if(!student)return;
+  const allNotes=(notes[currentStudentId]||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const typeFiltered=currentFilter==='all'?allNotes:allNotes.filter(n=>n.type===currentFilter);
+  const searchFiltered=v?typeFiltered.filter(n=>{
+    const q=v.toLowerCase();
+    return n.subject.toLowerCase().includes(q)||n.text.toLowerCase().includes(q)||(n.tags||[]).some(t=>t.includes(q));
+  }):typeFiltered;
+  const tw=document.getElementById('timelineWrap');
+  if(tw)tw.innerHTML=renderTimeline(searchFiltered,v);
+  updateNoteSearchCount(searchFiltered.length,typeFiltered.length);
+  drawArc(allNotes);
+}
+
+// ═══════════════════════════════════════════════
+//  GLOBAL SEARCH
+// ═══════════════════════════════════════════════
+function openGlobalSearch(){globalSearchMode=true;currentStudentId=null;renderSidebar();renderMain();}
+
+function renderGlobalSearch(){
+  const main=document.getElementById('mainContent');
+  main.innerHTML=`
+    <div class="global-search-view">
+      <div class="gsv-header">
+        <div class="gsv-title">🔍 Search All Notes</div>
+        <div class="gsv-input-wrap">
+          <span class="gsvi">🔍</span>
+          <input type="text" id="globalSearchInput" placeholder="Search across all students and notes…"
+            oninput="runGlobalSearch(this.value)" autofocus>
+        </div>
+      </div>
+      <div class="gsv-results" id="globalResults">
+        <div class="gsv-empty" style="padding-top:60px">
+          <div style="font-size:40px;margin-bottom:12px;opacity:0.3">🔍</div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink-light);margin-bottom:6px">Start typing to search</div>
+          <div style="font-size:13px;color:var(--ink-muted)">Searches across all students, subjects, notes, and tags</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function runGlobalSearch(query){
+  const el=document.getElementById('globalResults');
+  if(!query.trim()){el.innerHTML=`<div class="gsv-empty"><div style="font-size:40px;margin-bottom:12px;opacity:0.3">🔍</div><div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink-light)">Start typing to search</div></div>`;return;}
+  const q=query.toLowerCase();
+  const results=[];
+  students.forEach(s=>{
+    (notes[s.id]||[]).forEach(n=>{
+      if(n.subject.toLowerCase().includes(q)||n.text.toLowerCase().includes(q)||(n.tags||[]).some(t=>t.includes(q))||s.name.toLowerCase().includes(q)){
+        results.push({student:s,note:n});
+      }
+    });
+  });
+  if(!results.length){el.innerHTML=`<div class="gsv-empty"><div style="font-size:36px;margin-bottom:10px;opacity:0.3">😶</div><div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--ink-light)">No results for "${escHtml(query)}"</div></div>`;return;}
+  const borderColors={positive:'var(--positive-border)',constructive:'var(--constructive-border)',milestone:'var(--milestone-border)',concern:'var(--concern-border)'};
+  el.innerHTML=`<div style="font-size:12px;color:var(--ink-muted);margin-bottom:14px">${results.length} result${results.length!==1?'s':''} across ${new Set(results.map(r=>r.student.id)).size} student${new Set(results.map(r=>r.student.id)).size!==1?'s':''}</div>`
+    +results.map(({student:s,note:n})=>`<div class="gsv-result-item" style="border-left-color:${borderColors[n.type]||'var(--accent-light)'}" onclick="goToNote('${s.id}','${n.id}')">
+      <div class="gsv-result-student">${escHtml(s.name)} · ${escHtml(s.cls)} · ${escHtml(s.year)}</div>
+      <div class="gsv-result-subject">${highlight(n.subject,query)}</div>
+      <div class="gsv-result-note">${highlight(n.text.slice(0,140)+(n.text.length>140?'…':''),query)}</div>
+      <div class="gsv-result-date">${formatDate(n.date)}</div>
+    </div>`).join('');
+}
+
+function goToNote(studentId,noteId){
+  globalSearchMode=false;
+  currentStudentId=studentId;
+  currentFilter='all';
+  currentNoteSearch='';
+  renderSidebar();
+  renderMain();
+  setTimeout(()=>{const el=document.getElementById('entry-'+noteId);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}},200);
+}
+
+// ═══════════════════════════════════════════════
+//  ARC CHART
+// ═══════════════════════════════════════════════
+function drawArc(notesList){
+  const svg=document.getElementById('arcSvg');if(!svg||notesList.length<2)return;
+  const sorted=[...notesList].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const scoreMap={positive:1,milestone:1,constructive:0,concern:-1};
+  const W=svg.parentElement.clientWidth||600,H=44;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let r=0;const pts=sorted.map(n=>{r+=scoreMap[n.type]||0;return r;});
+  const mn=Math.min(...pts)-0.5,mx=Math.max(...pts)+0.5,rng=mx-mn||1;
+  const coords=pts.map((p,i)=>({x:(i/(pts.length-1))*(W-20)+10,y:H-6-((p-mn)/rng)*(H-14)}));
+  let d=`M ${coords[0].x} ${coords[0].y}`;
+  for(let i=1;i<coords.length;i++){const px=coords[i-1].x,py=coords[i-1].y,cx=coords[i].x,cy=coords[i].y,mx2=(px+cx)/2;d+=` C ${mx2} ${py} ${mx2} ${cy} ${cx} ${cy}`;}
+  const fd=d+` L ${coords[coords.length-1].x} ${H} L ${coords[0].x} ${H} Z`;
+  svg.innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#74c69d" stop-opacity="0.6"/><stop offset="100%" stop-color="#c77ddf" stop-opacity="0.6"/></linearGradient><linearGradient id="af" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#74c69d" stop-opacity="0.15"/><stop offset="100%" stop-color="#74c69d" stop-opacity="0.02"/></linearGradient></defs><path d="${fd}" fill="url(#af)"/><path d="${d}" fill="none" stroke="url(#ag)" stroke-width="2.5" stroke-linecap="round"/>${coords.map((c,i)=>`<circle cx="${c.x}" cy="${c.y}" r="3" fill="${typeColor(sorted[i].type)}" stroke="#fff" stroke-width="1.5"/>`).join('')}`;
+}
+
+// ═══════════════════════════════════════════════
+//  BULK IMPORT
+// ═══════════════════════════════════════════════
+// ── BULK MODAL DATALIST CASCADE ─────────────────────────────
+// Called on open and on every input in year/class/subject fields
+// so suggestions always reflect what's already saved
+function refreshBulkDataLists(){
+  const typedYear  = (document.getElementById('bulkYear')?.value  || '').trim();
+  const typedClass = (document.getElementById('bulkClass')?.value || '').trim();
+
+  // Year suggestions: all unique years
+  const allYears = getYears();
+  setDataList('yearSuggestions',  allYears);
+
+  // Class suggestions: if year is typed and matches a known year, narrow; else all
+  const knownYear = allYears.includes(typedYear) ? typedYear : '';
+  setDataList('classSuggestions', getClasses(knownYear));
+
+  // Subject suggestions: narrow by year + class if both match known values
+  const allClasses = getClasses(knownYear);
+  const knownClass = allClasses.includes(typedClass) ? typedClass : '';
+  setDataList('subjectSuggestions', getSubjects(knownYear, knownClass));
+}
+function setDataList(id, values){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = values.map(v=>`<option value="${escHtml(v)}">`).join('');
+}
+function openBulkModal(){
+  parsedBulkNames=[];
+  document.getElementById('bulkYear').value='';
+  document.getElementById('bulkClass').value='';
+  document.getElementById('bulkSubject').value='';
+  document.getElementById('nameListArea').value='';
+  document.getElementById('pasteArea').value='';
+  document.getElementById('bulkPreview').style.display='none';
+  document.getElementById('bulkModalTitle').textContent='Add Students';
+  refreshBulkDataLists();
+  switchBulkTab('type');
+  document.getElementById('bulkOverlay').classList.add('open');
+}
+function closeBulkModal(){document.getElementById('bulkOverlay').classList.remove('open');}
+
+function switchBulkTab(tab){
+  bulkTab=tab;
+  document.getElementById('tabType').className='bulk-tab'+(tab==='type'?' active':'');
+  document.getElementById('tabPaste').className='bulk-tab'+(tab==='paste'?' active':'');
+  document.getElementById('typePanel').style.display=tab==='type'?'block':'none';
+  document.getElementById('pastePanel').style.display=tab==='paste'?'block':'none';
+  parsedBulkNames=[];
+  document.getElementById('bulkPreview').style.display='none';
+}
+
+function previewNames(){
+  const raw=document.getElementById('nameListArea').value;
+  parsedBulkNames=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  renderBulkPreview();
+}
+
+function parsePaste(){
+  const raw=document.getElementById('pasteArea').value;
+  // Handle tab-separated (Excel), comma-separated, or just newlines
+  parsedBulkNames=raw.split('\n').map(line=>{
+    // Take first cell if tab/comma separated
+    const cells=line.split(/\t|,/);
+    return cells[0].trim().replace(/^["']|["']$/g,'');
+  }).filter(Boolean);
+  renderBulkPreview();
+}
+
+function renderBulkPreview(){
+  const cls=document.getElementById('bulkClass').value.trim()||'—';
+  const yr=document.getElementById('bulkYear').value.trim()||'—';
+  const preview=document.getElementById('bulkPreview');
+  const body=document.getElementById('previewBody');
+  const count=document.getElementById('previewCount');
+  if(!parsedBulkNames.length){preview.style.display='none';return;}
+  preview.style.display='block';
+  count.innerHTML=`<strong>${parsedBulkNames.length}</strong> student${parsedBulkNames.length!==1?'s':''} ready to add <span>— review below before saving</span>`;
+  body.innerHTML=parsedBulkNames.map((name,i)=>`<tr><td>${i+1}</td><td>${escHtml(name)}</td><td>${escHtml(cls)}</td><td>${escHtml(yr)}</td></tr>`).join('');
+}
+
+
+
+
+function saveBulkStudents(){
+  const year=document.getElementById('bulkYear').value.trim();
+  const cls=document.getElementById('bulkClass').value.trim();
+  const subject=document.getElementById('bulkSubject').value.trim();
+  if(!year){alert('Please enter an academic year.');document.getElementById('bulkYear').focus();return;}
+  if(!cls){alert('Please enter a class/section.');document.getElementById('bulkClass').focus();return;}
+  if(!parsedBulkNames.length){alert('Please enter at least one student name.');return;}
+
+  // Check duplicates within same class+year
+  const existing=students.filter(s=>s.cls===cls&&s.year===year).map(s=>s.name.toLowerCase());
+  const dupes=parsedBulkNames.filter(n=>existing.includes(n.toLowerCase()));
+  if(dupes.length){if(!confirm(`${dupes.length} student(s) already exist in ${cls} (${year}): ${dupes.join(', ')}.\n\nAdd them anyway?`))return;}
+
+  let addedCount=0;
+  parsedBulkNames.forEach(name=>{
+    if(!name)return;
+    const id='s'+Date.now()+Math.random().toString(36).slice(2,7);
+    students.push({id,name,cls,year,subject:subject||'',color:COLORS[students.length%COLORS.length]});
+    notes[id]=[];
+    addedCount++;
+  });
+  save('sgt_students',students);
+  save('sgt_notes',notes);
+  closeBulkModal();
+  populateFilterDropdowns();
+  // Auto-select the new year+class in filters
+  document.getElementById('yearFilter').value=year;
+  applyFilters();
+  document.getElementById('classFilter').value=cls;
+  renderSidebar();
+  renderMain();
+  // Show success
+  showToast(`✅ ${addedCount} student${addedCount!==1?'s':''} added to ${cls} (${year})`);
+}
+
+// ═══════════════════════════════════════════════
+//  SINGLE STUDENT
+// ═══════════════════════════════════════════════
+// edit student from main topbar
+function editStudent(id){
+  const s=students.find(x=>x.id===id);
+  if(!s)return;
+  openBulkModal();
+  // pre-fill year and class in bulk modal to match this student's class
+  setTimeout(()=>{
+    document.getElementById('bulkYear').value=s.year;
+    document.getElementById('bulkClass').value=s.cls;
+    document.getElementById('bulkSubject').value=s.subject||'';
+    document.getElementById('bulkModalTitle').textContent=`Add More Students — ${s.cls} (${s.year})`;
+  },50);
+}
+
+// ═══════════════════════════════════════════════
+//  NOTE MODAL
+// ═══════════════════════════════════════════════
+function openNoteModal(noteId=null){
+  editingNoteId=noteId;pendingTags=[];selectedNoteType='';
+  document.querySelectorAll('.type-opt').forEach(o=>o.className='type-opt');
+  document.getElementById('noteSubject').value='';
+  document.getElementById('noteText').value='';
+  document.getElementById('noteDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('tagsPreview').innerHTML='';
+  if(noteId){
+    const n=(notes[currentStudentId]||[]).find(n=>n.id===noteId);
+    if(n){document.getElementById('noteModalTitle').textContent='Edit Note';selectType(n.type);document.getElementById('noteSubject').value=n.subject;document.getElementById('noteText').value=n.text;document.getElementById('noteDate').value=n.date;pendingTags=[...(n.tags||[])];renderTagsPreview();}
+  } else {
+    document.getElementById('noteModalTitle').textContent='Add Note';
+    // Pre-fill subject from student's default
+    const student=students.find(s=>s.id===currentStudentId);
+    if(student&&student.subject)document.getElementById('noteSubject').value=student.subject;
+  }
+  document.getElementById('noteOverlay').classList.add('open');
+}
+function closeNoteModal(){document.getElementById('noteOverlay').classList.remove('open');editingNoteId=null;}
+function selectType(type){selectedNoteType=type;document.querySelectorAll('.type-opt').forEach(o=>{o.className='type-opt'+(o.dataset.type===type?` selected-${type}`:'');});}
+function addTag(){const i=document.getElementById('tagInput');const v=i.value.trim().toLowerCase().replace(/\s+/g,'-');if(v&&!pendingTags.includes(v)){pendingTags.push(v);renderTagsPreview();}i.value='';}
+function removeTag(t){pendingTags=pendingTags.filter(x=>x!==t);renderTagsPreview();}
+function renderTagsPreview(){document.getElementById('tagsPreview').innerHTML=pendingTags.map(t=>`<span class="tag-pill" onclick="removeTag('${t}')">${t} ✕</span>`).join('');}
+function saveNote(){
+  const subject=document.getElementById('noteSubject').value.trim();
+  const text=document.getElementById('noteText').value.trim();
+  const date=document.getElementById('noteDate').value;
+  if(!selectedNoteType){alert('Please select a note type.');return;}
+  if(!subject){alert('Please enter a subject.');return;}
+  if(!text){alert('Please write an observation.');return;}
+  if(!date){alert('Please select a date.');return;}
+  if(!notes[currentStudentId])notes[currentStudentId]=[];
+  if(editingNoteId){
+    const idx=notes[currentStudentId].findIndex(n=>n.id===editingNoteId);
+    if(idx!==-1)notes[currentStudentId][idx]={...notes[currentStudentId][idx],type:selectedNoteType,subject,text,date,tags:pendingTags};
+  } else {
+    notes[currentStudentId].push({id:'n'+Date.now(),type:selectedNoteType,subject,text,date,tags:pendingTags});
+  }
+  save('sgt_notes',notes);
+  closeNoteModal();
+  renderSidebar();
+  renderMain();
+}
+function deleteNote(id){
+  if(!confirm('Delete this note?'))return;
+  notes[currentStudentId]=(notes[currentStudentId]||[]).filter(n=>n.id!==id);
+  save('sgt_notes',notes);
+  renderSidebar();renderMain();
+}
+
+// ═══════════════════════════════════════════════
+//  EXPORT / IMPORT
+// ═══════════════════════════════════════════════
+function exportData(){
+  const data={students,notes,exported:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`sgt-backup-${new Date().toISOString().split('T')[0]}.json`;a.click();
+}
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(!data.students||!data.notes){alert('Invalid backup file.');return;}if(!confirm('Replace all current data with backup?'))return;students=data.students;notes=data.notes;save('sgt_students',students);save('sgt_notes',notes);currentStudentId=null;populateFilterDropdowns();renderSidebar();renderMain();document.getElementById('exportOverlay').classList.remove('open');showToast('✅ Data restored successfully');}catch{alert('Could not read file.');}};
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg){
+  let t=document.getElementById('appToast');
+  if(!t){t=document.createElement('div');t.id='appToast';t.style.cssText='position:fixed;bottom:24px;right:24px;background:#2d6a4f;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.2);z-index:9999;transition:all 0.3s;opacity:0;transform:translateY(20px)';document.body.appendChild(t);}
+  t.textContent=msg;
+  requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateY(0)';});
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(20px)';},3000);
+}
+
+// Close modals on backdrop click
+['bulkOverlay','noteOverlay','exportOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+// Demo mode
+document.getElementById("mainApp").style.display="flex";
+populateFilterDropdowns();
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
